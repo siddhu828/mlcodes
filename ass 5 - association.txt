@@ -1,0 +1,53 @@
+import pandas as pd
+import numpy as np
+from mlxtend.frequent_patterns import apriori,association_rules
+from mlxtend.preprocessing import TransactionEncoder
+import matplotlib.pyplot as plt
+import networkx as nx
+
+
+df = pd.read_csv("Market_Basket_Optimisation.csv" , header=None)
+df.head()
+
+
+print(f"Number of transactions: {df.shape[0]}")
+print(f"Number of items: {df.shape[1]}")
+
+
+df.fillna('', inplace=True)
+transactions = []
+for i in range(df.shape[0]):
+    transaction = []
+    for j in range(df.shape[1]):
+        if (str(df.values[i, j]) != ''):
+            transaction.append(str(df.values[i, j]))            
+    transactions.append(transaction)
+for idx, t in enumerate(transactions[:5]):
+    print(f"Transaction {idx+1}: {t}")
+
+
+te = TransactionEncoder()
+x = te.fit_transform(transactions) 
+dff = pd.DataFrame(x, columns = te.columns_)
+dff.head()
+
+
+rules = association_rules(freq_itemset, metric = 'confidence', min_threshold = 0.2)
+rules[['antecedents', 'consequents', 'support', 'confidence','lift']].head()
+
+
+print(f"Total number of rules generated: {len(rules)}\n")
+plt.figure(figsize = (12,10))
+G = nx.Graph()
+for  i,row in rules.head(30).iterrows():
+    confidence = row['confidence']
+    for a in row['antecedents']:
+        for b in row['consequents']:
+            G.add_edge(a,b, weight = row['confidence'],label = f"Confidence: {confidence:.3f}")
+            
+pos = nx.spring_layout(G,k = 15)
+nx.draw(G,pos,with_labels = True, arrows = True)
+edge_labels = nx.get_edge_attributes(G, 'label')
+nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels, font_color='red', font_size=9)
+plt.title("Association Rule Network Graph")
+plt.show()

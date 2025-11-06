@@ -1,0 +1,108 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,confusion_matrix, classification_report,ConfusionMatrixDisplay
+
+
+df = pd.read_csv("Admission_Predict.csv")
+df.head()
+
+
+df['Admitted'] = (df["Chance of Admit "] >= 0.75).astype(int)
+df.head()
+
+
+X = df[['GRE Score', 'TOEFL Score', 'University Rating', 'SOP', 'LOR ', 'CGPA','Research']]
+y = df["Admitted"]
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size = 0.25,random_state = 42)
+
+
+dt = DecisionTreeClassifier(random_state = 42,max_depth=3)
+dt.fit(X_train,y_train)
+
+
+fig, ax = plt.subplots(figsize=(10,6))
+plot_tree(dt,
+          feature_names=list(X.columns),
+          class_names=['Not Admitted','Admitted'],
+          filled=True,
+          rounded=True,
+          ax=ax)
+plt.title("Decision Tree (max_depth=3)")
+plt.show()
+
+
+y_pred = dt.predict(X_test)
+
+
+acc_inbuilt = accuracy_score(y_test,y_pred)
+prec_inbuilt = precision_score(y_test,y_pred,zero_division = 0)
+rec_inbuilt = recall_score(y_test,y_pred,zero_division = 0)
+f1_inbuilt = f1_score(y_test,y_pred,zero_division = 0)
+cm_inbuilt = confusion_matrix(y_test, y_pred)
+print("\n=== Inbuilt Tree + Inbuilt Metrics ===")
+print(f"Accuracy     : {acc_inbuilt:.4f}")
+print(f"Precision    : {prec_inbuilt:.4f}")
+print(f"Recall       : {rec_inbuilt:.4f}")
+print(f"F1-Score     : {f1_inbuilt:.4f}")
+print("Confusion Matrix:\n", cm_inbuilt)
+print("\nClassification Report:\n", classification_report(y_test, y_pred, digits=4))
+
+
+def cm_counts(y_true,y_pred):
+    tp = np.sum((y_true == 1) & (y_pred == 1))
+    tn = np.sum((y_true == 0) & (y_pred == 0))
+    fp = np.sum((y_true == 0) & (y_pred == 1))
+    fn = np.sum((y_true == 1) & (y_pred == 0))
+    return tn,fp,fn,tp
+def accuracy(y_true,y_pred):
+    return float(np.mean(y_true == y_pred))
+def precision(y_true,y_pred):
+    tn,fp,fn,tp = cm_counts(y_true,y_pred)
+    denom = tp+fp
+    return tp/denom
+def recall(y_true,y_pred):
+    tn,fp,fn,tp = cm_counts(y_true,y_pred)
+    denom = tp+fn
+    return tp/denom
+def f1(y_true,y_pred):
+    p = precision(y_true,y_pred)
+    r = recall(y_true ,y_pred)
+    return (2*p*r / (p+r))
+acc_man = accuracy(y_test, y_pred)
+prec_man = precision(y_test, y_pred)
+rec_man = recall(y_test, y_pred)
+f1_man = f1(y_test, y_pred)
+tn, fp, fn, tp = cm_counts(y_test, y_pred)
+cm_manual = np.array([[tn, fp], [fn, tp]])
+print("\n=== Inbuilt Tree + Manual Metrics ===")
+print(f"Accuracy     : {acc_man:.4f}")
+print(f"Precision    : {prec_man:.4f}")
+print(f"Recall       : {rec_man:.4f}")
+print(f"F1-Score     : {f1_man:.4f}")
+print("Confusion Matrix:\n", cm_manual)
+
+
+def plot_confusion_matrix(cm,title):
+    fig = plt.figure()
+    plt.imshow(cm, interpolation = "nearest")
+    plt.title(title)
+    plt.xlabel('Predicted')
+    plt.ylabel("Actual")
+    plt.xticks([0,1], ['0','1'])
+    plt.yticks([0,1], ['0','1'])
+
+    for i in range(2):
+        for j in range(2):
+            plt.text(j,i, str(cm[i,j]), ha = 'center', va = 'center')
+    plt.colorbar()
+    plt.tight_layout()
+    return fig
+
+
+fig1 = plot_confusion_matrix(cm_inbuilt, "Confusion Matrix - Inbuilt Metrics")
+fig2 = plot_confusion_matrix(cm_manual, "Confusion Matrix - Function Metrics")
+plt.show()
+matrix = ConfusionMatrixDisplay.from_predictions(y_test, y_pred)
