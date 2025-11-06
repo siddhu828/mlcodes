@@ -1,0 +1,79 @@
+use unit_test_management;
+db.createCollection("UnitTest");
+
+db.UnitTest.insertMany([
+  { TestId: "T101", StudentId: "S001", year: 2024, totalmarks: 85 },
+  { TestId: "T101", StudentId: "S002", year: 2024, totalmarks: 75 },
+  { TestId: "T101", StudentId: "S003", year: 2024, totalmarks: 95 },
+  { TestId: "T102", StudentId: "S001", year: 2024, totalmarks: 88 },
+  { TestId: "T102", StudentId: "S002", year: 2024, totalmarks: 92 },
+  { TestId: "T102", StudentId: "S003", year: 2024, totalmarks: 79 },
+  { TestId: "T103", StudentId: "S001", year: 2024, totalmarks: 90 },
+  { TestId: "T103", StudentId: "S002", year: 2024, totalmarks: 84 },
+  { TestId: "T103", StudentId: "S003", year: 2024, totalmarks: 86 },
+  { TestId: "T104", StudentId: "S001", year: 2024, totalmarks: 80 },
+  { TestId: "T104", StudentId: "S002", year: 2024, totalmarks: 70 },
+  { TestId: "T104", StudentId: "S003", year: 2024, totalmarks: 90 }
+]);
+
+db.UnitTest.find().pretty();
+
+var mapFunction = function() {
+  emit(this.TestId, this.totalmarks);
+};
+
+var reduceFunction = function(key, values) {
+  var total = Array.sum(values);
+  var avg = total / values.length;
+  return avg;
+};
+
+db.UnitTest.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "AvgMarksPerTest" }
+);
+
+db.AvgMarksPerTest.find().pretty();
+
+db.UnitTest.createIndex({ TestId: 1 });
+db.UnitTest.getIndexes();
+
+db.UnitTest.aggregate([
+  {
+    $group: {
+      _id: "$TestId",
+      totalMarksSum: { $sum: "$totalmarks" },
+      minMarks: { $min: "$totalmarks" },
+      maxMarks: { $max: "$totalmarks" },
+      avgMarks: { $avg: "$totalmarks" },
+      studentCount: { $count: {} }
+    }
+  }
+]);
+
+db.UnitTest.aggregate([
+  { $sort: { totalmarks: 1 } },
+  {
+    $group: {
+      _id: "$TestId",
+      firstMark: { $first: "$totalmarks" },
+      lastMark: { $last: "$totalmarks" },
+      allMarks: { $push: "$totalmarks" },
+      uniqueYears: { $addToSet: "$year" },
+      studentList: { $addToSet: "$StudentId" }
+    }
+  }
+]);
+
+db.UnitTest.createIndex({ year: 1 });
+db.UnitTest.createIndex({ totalmarks: -1 });
+db.UnitTest.getIndexes();
+
+print("All UnitTest Documents:");
+db.UnitTest.find().pretty();
+
+print("Map-Reduce Average Marks per Test:");
+db.AvgMarksPerTest.find().pretty();
+
+print("Aggregation Completed Successfully ✅");

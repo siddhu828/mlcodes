@@ -1,0 +1,74 @@
+use order_management;
+db.createCollection("Orders");
+
+db.Orders.insertMany([
+  { Orderid: 101, custid: "C001", date: new Date("2024-01-12"), amount: 2500 },
+  { Orderid: 102, custid: "C002", date: new Date("2024-01-15"), amount: 1800 },
+  { Orderid: 103, custid: "C001", date: new Date("2024-02-01"), amount: 2200 },
+  { Orderid: 104, custid: "C003", date: new Date("2024-02-10"), amount: 3000 },
+  { Orderid: 105, custid: "C002", date: new Date("2024-02-20"), amount: 1500 },
+  { Orderid: 106, custid: "C001", date: new Date("2024-03-01"), amount: 2700 },
+  { Orderid: 107, custid: "C002", date: new Date("2024-03-12"), amount: 2000 },
+  { Orderid: 108, custid: "C004", date: new Date("2024-03-18"), amount: 3200 },
+  { Orderid: 109, custid: "C001", date: new Date("2024-04-05"), amount: 2900 },
+  { Orderid: 110, custid: "C003", date: new Date("2024-04-10"), amount: 2400 }
+]);
+
+db.Orders.find().pretty();
+
+var mapFunction = function() {
+  emit(this.custid, this.amount);
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+db.Orders.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "TotalAmountPerCustomer" }
+);
+
+db.TotalAmountPerCustomer.find().pretty();
+
+db.Orders.createIndex({ custid: 1 });
+db.Orders.getIndexes();
+
+db.Orders.aggregate([
+  {
+    $group: {
+      _id: "$custid",
+      totalAmount: { $sum: "$amount" },
+      minAmount: { $min: "$amount" },
+      maxAmount: { $max: "$amount" },
+      avgAmount: { $avg: "$amount" },
+      orderCount: { $count: {} }
+    }
+  }
+]);
+
+db.Orders.aggregate([
+  { $sort: { date: 1 } },
+  {
+    $group: {
+      _id: "$custid",
+      firstOrderDate: { $first: "$date" },
+      lastOrderDate: { $last: "$date" },
+      allAmounts: { $push: "$amount" },
+      uniqueAmounts: { $addToSet: "$amount" }
+    }
+  }
+]);
+
+db.Orders.createIndex({ date: -1 });
+db.Orders.createIndex({ amount: 1 });
+db.Orders.getIndexes();
+
+print("All Orders Records:");
+db.Orders.find().pretty();
+
+print("Map-Reduce Total Amount per Customer:");
+db.TotalAmountPerCustomer.find().pretty();
+
+print("Aggregation Completed Successfully ✅");

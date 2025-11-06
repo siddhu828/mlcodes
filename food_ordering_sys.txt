@@ -1,0 +1,134 @@
+use food_ordering_star;
+
+db.Customer.insertMany([
+  { Customer_ID: "C001", Name: "Rahul Sharma", Gender: "Male", City: "Mumbai", State: "Maharashtra", Country: "India" },
+  { Customer_ID: "C002", Name: "Sneha Patel", Gender: "Female", City: "Delhi", State: "Delhi", Country: "India" },
+  { Customer_ID: "C003", Name: "John Smith", Gender: "Male", City: "New York", State: "NY", Country: "USA" }
+]);
+
+db.Restaurant.insertMany([
+  { Restaurant_ID: "R001", Name: "Tasty Bites", Cuisine_Type: "Indian", Location: "Mumbai", Rating: 4.5 },
+  { Restaurant_ID: "R002", Name: "FoodHub", Cuisine_Type: "Chinese", Location: "Delhi", Rating: 4.2 },
+  { Restaurant_ID: "R003", Name: "Urban Grill", Cuisine_Type: "Continental", Location: "New York", Rating: 4.8 }
+]);
+
+db.Menu.insertMany([
+  { Menu_ID: "M001", Item_Name: "Paneer Tikka", Category: "Veg", Price: 250 },
+  { Menu_ID: "M002", Item_Name: "Fried Rice", Category: "Veg", Price: 200 },
+  { Menu_ID: "M003", Item_Name: "Grilled Chicken", Category: "Non-Veg", Price: 400 }
+]);
+
+db.Payment.insertMany([
+  { Payment_ID: "P001", Payment_Type: "UPI", Status: "Success" },
+  { Payment_ID: "P002", Payment_Type: "Credit Card", Status: "Success" },
+  { Payment_ID: "P003", Payment_Type: "Cash", Status: "Pending" }
+]);
+
+db.Date.insertMany([
+  { Date_ID: "D001", Full_Date: new Date("2024-06-01"), Day: "Saturday", Month: "June", Year: 2024 },
+  { Date_ID: "D002", Full_Date: new Date("2024-06-02"), Day: "Sunday", Month: "June", Year: 2024 },
+  { Date_ID: "D003", Full_Date: new Date("2024-06-03"), Day: "Monday", Month: "June", Year: 2024 }
+]);
+
+db.Orders.insertMany([
+  { Order_ID: 101, Customer_ID: "C001", Restaurant_ID: "R001", Menu_ID: "M001", Payment_ID: "P001", Date_ID: "D001", Quantity: 2, Total_Amount: 500 },
+  { Order_ID: 102, Customer_ID: "C002", Restaurant_ID: "R002", Menu_ID: "M002", Payment_ID: "P002", Date_ID: "D002", Quantity: 1, Total_Amount: 200 },
+  { Order_ID: 103, Customer_ID: "C003", Restaurant_ID: "R003", Menu_ID: "M003", Payment_ID: "P003", Date_ID: "D003", Quantity: 3, Total_Amount: 1200 }
+]);
+
+db.Orders.createIndex({ Customer_ID: 1 });
+db.Orders.createIndex({ Restaurant_ID: 1 });
+db.Orders.createIndex({ Date_ID: 1 });
+
+db.Orders.aggregate([
+  { $group: { _id: "$Restaurant_ID", totalSales: { $sum: "$Total_Amount" }, orderCount: { $count: {} } } }
+]);
+
+print("STAR SCHEMA DATA CREATED SUCCESSFULLY");
+db.Orders.find().pretty();
+
+use food_ordering_snowflake;
+
+db.Location.insertMany([
+  { Location_ID: "L001", City: "Mumbai", State: "Maharashtra", Country: "India" },
+  { Location_ID: "L002", City: "Delhi", State: "Delhi", Country: "India" },
+  { Location_ID: "L003", City: "New York", State: "NY", Country: "USA" }
+]);
+
+db.Customer.insertMany([
+  { Customer_ID: "C001", Name: "Rahul Sharma", Gender: "Male", Location_ID: "L001" },
+  { Customer_ID: "C002", Name: "Sneha Patel", Gender: "Female", Location_ID: "L002" },
+  { Customer_ID: "C003", Name: "John Smith", Gender: "Male", Location_ID: "L003" }
+]);
+
+db.Restaurant.insertMany([
+  { Restaurant_ID: "R001", Name: "Tasty Bites", Cuisine_Type: "Indian", Location_ID: "L001" },
+  { Restaurant_ID: "R002", Name: "FoodHub", Cuisine_Type: "Chinese", Location_ID: "L002" },
+  { Restaurant_ID: "R003", Name: "Urban Grill", Cuisine_Type: "Continental", Location_ID: "L003" }
+]);
+
+db.Cuisine.insertMany([
+  { Cuisine_ID: "CU01", Cuisine_Name: "Indian" },
+  { Cuisine_ID: "CU02", Cuisine_Name: "Chinese" },
+  { Cuisine_ID: "CU03", Cuisine_Name: "Continental" }
+]);
+
+db.Menu.insertMany([
+  { Menu_ID: "M001", Item_Name: "Paneer Tikka", Category: "Veg", Price: 250, Cuisine_ID: "CU01" },
+  { Menu_ID: "M002", Item_Name: "Fried Rice", Category: "Veg", Price: 200, Cuisine_ID: "CU02" },
+  { Menu_ID: "M003", Item_Name: "Grilled Chicken", Category: "Non-Veg", Price: 400, Cuisine_ID: "CU03" }
+]);
+
+db.Payment.insertMany([
+  { Payment_ID: "P001", Payment_Type: "UPI", Status: "Success" },
+  { Payment_ID: "P002", Payment_Type: "Credit Card", Status: "Success" },
+  { Payment_ID: "P003", Payment_Type: "Cash", Status: "Pending" }
+]);
+
+db.Date.insertMany([
+  { Date_ID: "D001", Full_Date: new Date("2024-06-01"), Day: "Saturday", Month: "June", Year: 2024 },
+  { Date_ID: "D002", Full_Date: new Date("2024-06-02"), Day: "Sunday", Month: "June", Year: 2024 },
+  { Date_ID: "D003", Full_Date: new Date("2024-06-03"), Day: "Monday", Month: "June", Year: 2024 }
+]);
+
+db.Orders.insertMany([
+  { Order_ID: 101, Customer_ID: "C001", Restaurant_ID: "R001", Menu_ID: "M001", Payment_ID: "P001", Date_ID: "D001", Quantity: 2, Total_Amount: 500 },
+  { Order_ID: 102, Customer_ID: "C002", Restaurant_ID: "R002", Menu_ID: "M002", Payment_ID: "P002", Date_ID: "D002", Quantity: 1, Total_Amount: 200 },
+  { Order_ID: 103, Customer_ID: "C003", Restaurant_ID: "R003", Menu_ID: "M003", Payment_ID: "P003", Date_ID: "D003", Quantity: 3, Total_Amount: 1200 }
+]);
+
+db.Orders.createIndex({ Customer_ID: 1 });
+db.Orders.createIndex({ Restaurant_ID: 1 });
+db.Orders.createIndex({ Menu_ID: 1 });
+db.Orders.createIndex({ Date_ID: 1 });
+
+db.Orders.aggregate([
+  {
+    $lookup: {
+      from: "Menu",
+      localField: "Menu_ID",
+      foreignField: "Menu_ID",
+      as: "MenuDetails"
+    }
+  },
+  { $unwind: "$MenuDetails" },
+  {
+    $lookup: {
+      from: "Cuisine",
+      localField: "MenuDetails.Cuisine_ID",
+      foreignField: "Cuisine_ID",
+      as: "CuisineInfo"
+    }
+  },
+  { $unwind: "$CuisineInfo" },
+  {
+    $group: {
+      _id: "$CuisineInfo.Cuisine_Name",
+      TotalSales: { $sum: "$Total_Amount" },
+      TotalOrders: { $count: {} }
+    }
+  }
+]);
+
+print("SNOWFLAKE SCHEMA DATA CREATED SUCCESSFULLY");
+db.Orders.find().pretty();

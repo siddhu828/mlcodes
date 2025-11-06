@@ -1,0 +1,157 @@
+use EmployeeDB;
+db.createCollection("employees");
+
+db.employees.insertOne({
+  emp_id: 101,
+  name: "Rahul Tripathi",
+  age: 25,
+  department: "IT",
+  salary: 65000,
+  skills: ["Python", "MongoDB", "Node.js"],
+  city: "Pune",
+  join_date: new Date("2023-07-15")
+});
+
+db.employees.insertMany([
+  {
+    emp_id: 102,
+    name: "Ananya Sharma",
+    age: 28,
+    department: "HR",
+    salary: 55000,
+    skills: ["Recruiting", "Communication"],
+    city: "Delhi",
+    join_date: new Date("2022-03-12")
+  },
+  {
+    emp_id: 103,
+    name: "Vikram Patel",
+    age: 32,
+    department: "Finance",
+    salary: 70000,
+    skills: ["Excel", "Accounting", "Taxation"],
+    city: "Mumbai",
+    join_date: new Date("2021-10-01")
+  },
+  {
+    emp_id: 104,
+    name: "Priya Mehta",
+    age: 27,
+    department: "IT",
+    salary: 68000,
+    skills: ["Java", "React", "MongoDB"],
+    city: "Pune",
+    join_date: new Date("2022-06-19")
+  },
+  {
+    emp_id: 105,
+    name: "Suresh Kumar",
+    age: 30,
+    department: null,
+    salary: 60000,
+    skills: ["Marketing", "Excel"],
+    city: "Bangalore",
+    join_date: new Date("2020-08-25")
+  }
+]);
+
+db.runCommand({
+  collMod: "employees",
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["emp_id", "name", "department"],
+      properties: {
+        emp_id: { bsonType: "int" },
+        name: { bsonType: "string" },
+        department: { bsonType: "string" }
+      }
+    }
+  }
+});
+
+db.employees.deleteOne({ emp_id: 102 });
+db.employees.deleteMany({ department: "HR" });
+
+db.employees.replaceOne(
+  { emp_id: 103 },
+  {
+    emp_id: 103,
+    name: "Vikram P.",
+    age: 33,
+    department: "Finance",
+    salary: 72000,
+    skills: ["Excel", "Accounting", "Taxation"],
+    city: "Mumbai",
+    join_date: new Date("2021-10-01")
+  }
+);
+
+db.employees.updateOne(
+  { emp_id: 101 },
+  { $set: { salary: 70000 }, $inc: { age: 1 } }
+);
+
+db.employees.updateOne(
+  { emp_id: 106 },
+  {
+    $set: {
+      name: "Neha Gupta",
+      department: "Marketing",
+      salary: 58000,
+      age: 26,
+      skills: ["Advertising", "Social Media"],
+      city: "Chennai",
+      join_date: new Date("2023-03-22")
+    }
+  },
+  { upsert: true }
+);
+
+db.employees.updateMany(
+  { department: "IT" },
+  { $inc: { salary: 5000 } }
+);
+
+db.employees.findOneAndUpdate(
+  { emp_id: 101 },
+  { $set: { department: "Software Development" } },
+  { returnDocument: "after" }
+);
+
+print("All Employees:");
+db.employees.find().forEach(printjson);
+
+print("\nFirst 3 Employees:");
+db.employees.find().limit(3).forEach(printjson);
+
+print("\nSkip first 2 Employees:");
+db.employees.find().skip(2).forEach(printjson);
+
+print("\nEmployees sorted by Salary (Descending):");
+db.employees.find().sort({ salary: -1 }).forEach(printjson);
+
+print("\nIT Employees with Salary > 65000:");
+db.employees.find({ department: "IT", salary: { $gt: 65000 } }).forEach(printjson);
+
+db.employees.find();
+db.employees.findOne({ emp_id: 103 });
+db.employees.find({ salary: { $gt: 60000 } });
+db.employees.find({ salary: { $gte: 55000, $lte: 70000 } });
+db.employees.find({ $or: [{ department: "IT" }, { city: "Mumbai" }] });
+db.employees.find({ department: { $not: { $eq: "IT" } } });
+db.employees.find({ department: null });
+db.employees.find({ name: { $regex: /^P/i } });
+db.employees.find({ skills: "MongoDB" });
+db.employees.find({ skills: { $all: ["MongoDB", "Node.js"] } });
+
+db.employees.find({
+  $where: function () {
+    return this.age > this.salary / 2000;
+  }
+});
+
+db.employees.find({ join_date: { $gt: new Date("2022-01-01") } });
+db.employees.find().sort({ city: 1 });
+print("\nTotal Employees:");
+print(db.employees.countDocuments());

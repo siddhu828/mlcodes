@@ -1,0 +1,144 @@
+use university_star;
+
+db.Student.insertMany([
+  { Student_ID: "S001", Name: "Rahul Sharma", Gender: "Male", DOB: new Date("2002-03-15"), Program: "B.Tech", Batch_Year: 2020, City: "Mumbai", Country: "India" },
+  { Student_ID: "S002", Name: "Sneha Patel", Gender: "Female", DOB: new Date("2001-07-22"), Program: "B.Sc", Batch_Year: 2019, City: "Delhi", Country: "India" },
+  { Student_ID: "S003", Name: "John Smith", Gender: "Male", DOB: new Date("2000-11-09"), Program: "M.Tech", Batch_Year: 2021, City: "New York", Country: "USA" }
+]);
+
+db.Course.insertMany([
+  { Course_ID: "C001", Course_Name: "Database Systems", Course_Code: "CS101", Credit_Hours: 4, Level: "UG", Category: "Core" },
+  { Course_ID: "C002", Course_Name: "Machine Learning", Course_Code: "CS201", Credit_Hours: 3, Level: "PG", Category: "Elective" },
+  { Course_ID: "C003", Course_Name: "Mathematics", Course_Code: "MTH111", Credit_Hours: 4, Level: "UG", Category: "Core" }
+]);
+
+db.Faculty.insertMany([
+  { Faculty_ID: "F001", Faculty_Name: "Dr. A. Verma", Designation: "Professor", Gender: "Male", Experience: 15, Email: "averma@univ.edu" },
+  { Faculty_ID: "F002", Faculty_Name: "Dr. S. Rao", Designation: "Associate Professor", Gender: "Female", Experience: 10, Email: "srao@univ.edu" },
+  { Faculty_ID: "F003", Faculty_Name: "Dr. D. Miller", Designation: "Lecturer", Gender: "Male", Experience: 5, Email: "dmiller@univ.edu" }
+]);
+
+db.Department.insertMany([
+  { Department_ID: "D001", Department_Name: "Computer Science", HOD: "Dr. A. Verma", Building: "Block A" },
+  { Department_ID: "D002", Department_Name: "Mathematics", HOD: "Dr. S. Rao", Building: "Block B" }
+]);
+
+db.Semester.insertMany([
+  { Semester_ID: "SM001", Term: "Spring", Year: 2024, Start_Date: new Date("2024-01-10"), End_Date: new Date("2024-05-15") },
+  { Semester_ID: "SM002", Term: "Fall", Year: 2024, Start_Date: new Date("2024-08-01"), End_Date: new Date("2024-12-10") }
+]);
+
+db.Fact_Enrollment.insertMany([
+  { Enrollment_ID: 1, Student_ID: "S001", Course_ID: "C001", Faculty_ID: "F001", Department_ID: "D001", Semester_ID: "SM001", Grade: "A", Credit_Hours: 4, Marks_Obtained: 92, GPA_Points: 9.2 },
+  { Enrollment_ID: 2, Student_ID: "S002", Course_ID: "C002", Faculty_ID: "F002", Department_ID: "D001", Semester_ID: "SM001", Grade: "B", Credit_Hours: 3, Marks_Obtained: 75, GPA_Points: 8.0 },
+  { Enrollment_ID: 3, Student_ID: "S003", Course_ID: "C003", Faculty_ID: "F003", Department_ID: "D002", Semester_ID: "SM002", Grade: "A", Credit_Hours: 4, Marks_Obtained: 88, GPA_Points: 8.8 }
+]);
+
+db.Fact_Enrollment.createIndex({ Student_ID: 1 });
+db.Fact_Enrollment.createIndex({ Course_ID: 1 });
+db.Fact_Enrollment.createIndex({ Department_ID: 1 });
+db.Fact_Enrollment.createIndex({ Semester_ID: 1 });
+
+db.Fact_Enrollment.aggregate([
+  { $group: { _id: "$Department_ID", Avg_GPA: { $avg: "$GPA_Points" }, Total_Students: { $count: {} } } }
+]);
+
+db.Fact_Enrollment.aggregate([
+  { $group: { _id: "$Course_ID", Student_Count: { $count: {} } } }
+]);
+
+print("STAR SCHEMA DATA CREATED SUCCESSFULLY");
+db.Fact_Enrollment.find().pretty();
+
+use university_snowflake;
+
+db.Location.insertMany([
+  { Location_ID: "L001", City: "Mumbai", State: "Maharashtra", Country: "India" },
+  { Location_ID: "L002", City: "Delhi", State: "Delhi", Country: "India" },
+  { Location_ID: "L003", City: "New York", State: "NY", Country: "USA" }
+]);
+
+db.Program.insertMany([
+  { Program_ID: "P001", Program_Name: "B.Tech", Duration: 4, Degree_Level: "UG" },
+  { Program_ID: "P002", Program_Name: "M.Tech", Duration: 2, Degree_Level: "PG" },
+  { Program_ID: "P003", Program_Name: "B.Sc", Duration: 3, Degree_Level: "UG" }
+]);
+
+db.Student.insertMany([
+  { Student_ID: "S001", Name: "Rahul Sharma", Gender: "Male", DOB: new Date("2002-03-15"), Program_ID: "P001", Location_ID: "L001" },
+  { Student_ID: "S002", Name: "Sneha Patel", Gender: "Female", DOB: new Date("2001-07-22"), Program_ID: "P003", Location_ID: "L002" },
+  { Student_ID: "S003", Name: "John Smith", Gender: "Male", DOB: new Date("2000-11-09"), Program_ID: "P002", Location_ID: "L003" }
+]);
+
+db.Category.insertMany([
+  { Category_ID: "CAT01", Category_Name: "Core", Level: "UG" },
+  { Category_ID: "CAT02", Category_Name: "Elective", Level: "PG" }
+]);
+
+db.Course.insertMany([
+  { Course_ID: "C001", Course_Name: "Database Systems", Course_Code: "CS101", Credit_Hours: 4, Category_ID: "CAT01" },
+  { Course_ID: "C002", Course_Name: "Machine Learning", Course_Code: "CS201", Credit_Hours: 3, Category_ID: "CAT02" },
+  { Course_ID: "C003", Course_Name: "Mathematics", Course_Code: "MTH111", Credit_Hours: 4, Category_ID: "CAT01" }
+]);
+
+db.Dean.insertMany([
+  { Dean_ID: "DE001", Dean_Name: "Dr. P. Singh", Tenure_Start: 2020, Tenure_End: 2025 },
+  { Dean_ID: "DE002", Dean_Name: "Dr. R. Kapoor", Tenure_Start: 2021, Tenure_End: 2026 }
+]);
+
+db.Department.insertMany([
+  { Department_ID: "D001", Department_Name: "Computer Science", Dean_ID: "DE001" },
+  { Department_ID: "D002", Department_Name: "Mathematics", Dean_ID: "DE002" }
+]);
+
+db.Faculty.insertMany([
+  { Faculty_ID: "F001", Faculty_Name: "Dr. A. Verma", Designation: "Professor", Dept_ID: "D001" },
+  { Faculty_ID: "F002", Faculty_Name: "Dr. S. Rao", Designation: "Associate Professor", Dept_ID: "D002" },
+  { Faculty_ID: "F003", Faculty_Name: "Dr. D. Miller", Designation: "Lecturer", Dept_ID: "D002" }
+]);
+
+db.Academic_Session.insertMany([
+  { Session_ID: "AS001", Session_Name: "2023-2024", Start_Date: new Date("2023-07-01"), End_Date: new Date("2024-05-31") }
+]);
+
+db.Semester.insertMany([
+  { Semester_ID: "SM001", Term: "Spring", Year: 2024, Academic_Session_ID: "AS001" },
+  { Semester_ID: "SM002", Term: "Fall", Year: 2024, Academic_Session_ID: "AS001" }
+]);
+
+db.Fact_Enrollment.insertMany([
+  { Enrollment_ID: 1, Student_ID: "S001", Course_ID: "C001", Faculty_ID: "F001", Department_ID: "D001", Semester_ID: "SM001", Grade: "A", Marks_Obtained: 92, GPA_Points: 9.2 },
+  { Enrollment_ID: 2, Student_ID: "S002", Course_ID: "C002", Faculty_ID: "F002", Department_ID: "D001", Semester_ID: "SM001", Grade: "B", Marks_Obtained: 75, GPA_Points: 8.0 },
+  { Enrollment_ID: 3, Student_ID: "S003", Course_ID: "C003", Faculty_ID: "F003", Department_ID: "D002", Semester_ID: "SM002", Grade: "A", Marks_Obtained: 88, GPA_Points: 8.8 }
+]);
+
+db.Fact_Enrollment.aggregate([
+  {
+    $lookup: {
+      from: "Student",
+      localField: "Student_ID",
+      foreignField: "Student_ID",
+      as: "StudentInfo"
+    }
+  },
+  { $unwind: "$StudentInfo" },
+  {
+    $lookup: {
+      from: "Program",
+      localField: "StudentInfo.Program_ID",
+      foreignField: "Program_ID",
+      as: "ProgramInfo"
+    }
+  },
+  { $unwind: "$ProgramInfo" },
+  {
+    $group: {
+      _id: "$ProgramInfo.Program_Name",
+      Avg_GPA: { $avg: "$GPA_Points" },
+      Student_Count: { $count: {} }
+    }
+  }
+]);
+
+print("SNOWFLAKE SCHEMA DATA CREATED SUCCESSFULLY");
+db.Fact_Enrollment.find().pretty();

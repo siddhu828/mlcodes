@@ -1,0 +1,74 @@
+use population_management;
+db.createCollection("Population");
+
+db.Population.insertMany([
+  { CountryId: "IND", stateId: "UP", City: "Lucknow", year: 2020, Population: 3000000 },
+  { CountryId: "IND", stateId: "UP", City: "Kanpur", year: 2020, Population: 2900000 },
+  { CountryId: "IND", stateId: "MH", City: "Mumbai", year: 2020, Population: 12400000 },
+  { CountryId: "IND", stateId: "MH", City: "Pune", year: 2020, Population: 3500000 },
+  { CountryId: "USA", stateId: "CA", City: "Los Angeles", year: 2020, Population: 4000000 },
+  { CountryId: "USA", stateId: "NY", City: "New York", year: 2020, Population: 8400000 },
+  { CountryId: "USA", stateId: "TX", City: "Dallas", year: 2020, Population: 1300000 },
+  { CountryId: "CHN", stateId: "BJ", City: "Beijing", year: 2020, Population: 21500000 },
+  { CountryId: "CHN", stateId: "SH", City: "Shanghai", year: 2020, Population: 24200000 },
+  { CountryId: "CHN", stateId: "GZ", City: "Guangzhou", year: 2020, Population: 15000000 }
+]);
+
+db.Population.find().pretty();
+
+var mapFunction = function() {
+  emit(this.CountryId, this.Population);
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+db.Population.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "TotalPopulationPerCountry" }
+);
+
+db.TotalPopulationPerCountry.find().pretty();
+
+db.Population.createIndex({ CountryId: 1 });
+db.Population.getIndexes();
+
+db.Population.aggregate([
+  {
+    $group: {
+      _id: "$CountryId",
+      totalPopulation: { $sum: "$Population" },
+      minPopulation: { $min: "$Population" },
+      maxPopulation: { $max: "$Population" },
+      avgPopulation: { $avg: "$Population" },
+      cityCount: { $count: {} }
+    }
+  }
+]);
+
+db.Population.aggregate([
+  { $sort: { year: 1 } },
+  {
+    $group: {
+      _id: "$CountryId",
+      firstCity: { $first: "$City" },
+      lastCity: { $last: "$City" },
+      allCities: { $push: "$City" },
+      uniqueStates: { $addToSet: "$stateId" }
+    }
+  }
+]);
+
+db.Population.createIndex({ year: 1 });
+db.Population.createIndex({ Population: -1 });
+db.Population.getIndexes();
+
+print("All Population Records:");
+db.Population.find().pretty();
+
+print("Map-Reduce Result:");
+db.TotalPopulationPerCountry.find().pretty();
+
+print("Aggregation Completed Successfully ✅");

@@ -1,0 +1,164 @@
+use LibraryDB;
+db.createCollection("books");
+
+db.books.insertOne({
+  book_id: 1,
+  title: "The Alchemist",
+  author: "Paulo Coelho",
+  genre: "Fiction",
+  price: 350,
+  available: true,
+  copies: 5,
+  published_year: 1988,
+  tags: ["Motivation", "Philosophy"]
+});
+
+db.books.insertMany([
+  {
+    book_id: 2,
+    title: "To Kill a Mockingbird",
+    author: "Harper Lee",
+    genre: "Classic",
+    price: 400,
+    available: false,
+    copies: 0,
+    published_year: 1960,
+    tags: ["Classic", "Drama"]
+  },
+  {
+    book_id: 3,
+    title: "1984",
+    author: "George Orwell",
+    genre: "Dystopian",
+    price: 500,
+    available: true,
+    copies: 7,
+    published_year: 1949,
+    tags: ["Politics", "Dystopia"]
+  },
+  {
+    book_id: 4,
+    title: "The Great Gatsby",
+    author: "F. Scott Fitzgerald",
+    genre: "Classic",
+    price: 300,
+    available: true,
+    copies: 10,
+    published_year: 1925,
+    tags: ["Tragedy", "Classic"]
+  },
+  {
+    book_id: 5,
+    title: "Clean Code",
+    author: "Robert C. Martin",
+    genre: "Programming",
+    price: 800,
+    available: true,
+    copies: 4,
+    published_year: 2008,
+    tags: ["Software", "Coding", "Best Practices"]
+  }
+]);
+
+db.runCommand({
+  collMod: "books",
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["book_id", "title", "author"],
+      properties: {
+        book_id: { bsonType: "int" },
+        title: { bsonType: "string" },
+        author: { bsonType: "string" }
+      }
+    }
+  }
+});
+
+db.books.deleteOne({ book_id: 2 });
+db.books.deleteMany({ available: false });
+
+db.books.replaceOne(
+  { book_id: 3 },
+  {
+    book_id: 3,
+    title: "Nineteen Eighty-Four",
+    author: "George Orwell",
+    genre: "Political Fiction",
+    price: 550,
+    available: true,
+    copies: 8,
+    published_year: 1949,
+    tags: ["Politics", "Totalitarianism"]
+  }
+);
+
+db.books.updateOne(
+  { book_id: 1 },
+  { $set: { price: 375 }, $inc: { copies: 2 } }
+);
+
+db.books.updateOne(
+  { book_id: 6 },
+  {
+    $set: {
+      title: "Atomic Habits",
+      author: "James Clear",
+      genre: "Self-help",
+      price: 450,
+      available: true,
+      copies: 6,
+      published_year: 2018,
+      tags: ["Habits", "Motivation"]
+    }
+  },
+  { upsert: true }
+);
+
+db.books.updateMany(
+  { genre: "Classic" },
+  { $inc: { price: 50 } }
+);
+
+db.books.findOneAndUpdate(
+  { book_id: 5 },
+  { $set: { price: 850 } },
+  { returnDocument: "after" }
+);
+
+print("All Books:");
+db.books.find().forEach(printjson);
+
+print("\nOnly 3 Books:");
+db.books.find().limit(3).forEach(printjson);
+
+print("\nSkip first 2 Books:");
+db.books.find().skip(2).forEach(printjson);
+
+print("\nBooks Sorted by Price (Descending):");
+db.books.find().sort({ price: -1 }).forEach(printjson);
+
+print("\nAvailable Programming Books with Price > 400:");
+db.books.find({ genre: "Programming", price: { $gt: 400 } }).forEach(printjson);
+
+db.books.find();
+db.books.findOne({ book_id: 4 });
+db.books.find({ price: { $gt: 400 } });
+db.books.find({ published_year: { $gte: 1950, $lte: 2020 } });
+db.books.find({ $or: [{ genre: "Programming" }, { genre: "Fiction" }] });
+db.books.find({ genre: { $not: { $eq: "Classic" } } });
+db.books.find({ genre: null });
+db.books.find({ title: { $regex: /^T/i } });
+db.books.find({ tags: "Motivation" });
+db.books.find({ tags: { $all: ["Software", "Coding"] } });
+
+db.books.find({
+  $where: function () {
+    return this.price > this.published_year / 10;
+  }
+});
+
+db.books.find({ copies: { $gt: 5 } });
+db.books.find().sort({ published_year: 1 });
+print("\nTotal Books:");
+print(db.books.countDocuments());

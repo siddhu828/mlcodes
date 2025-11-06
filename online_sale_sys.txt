@@ -1,0 +1,160 @@
+use online_sales_star;
+
+db.Customer.insertMany([
+  { Customer_ID: "C001", Name: "Rahul Sharma", Gender: "Male", Age_Group: "26-35", City: "Mumbai", State: "Maharashtra", Country: "India", Email: "rahul@gmail.com", Phone: "9998887771" },
+  { Customer_ID: "C002", Name: "Sneha Patel", Gender: "Female", Age_Group: "18-25", City: "Delhi", State: "Delhi", Country: "India", Email: "sneha@gmail.com", Phone: "8887776661" },
+  { Customer_ID: "C003", Name: "John Smith", Gender: "Male", Age_Group: "36-45", City: "New York", State: "NY", Country: "USA", Email: "john@gmail.com", Phone: "7776665552" }
+]);
+
+db.Product.insertMany([
+  { Product_ID: "P001", Product_Name: "Smartphone", Category: "Electronics", Sub_Category: "Mobile", Brand: "Samsung", Unit_Price: 15000, Supplier: "Samsung India" },
+  { Product_ID: "P002", Product_Name: "Laptop", Category: "Electronics", Sub_Category: "Computers", Brand: "HP", Unit_Price: 60000, Supplier: "HP Pvt Ltd" },
+  { Product_ID: "P003", Product_Name: "Chair", Category: "Furniture", Sub_Category: "Office Chair", Brand: "IKEA", Unit_Price: 5000, Supplier: "IKEA Global" }
+]);
+
+db.Store.insertMany([
+  { Store_ID: "S001", Store_Name: "Electro World", City: "Mumbai", State: "Maharashtra", Country: "India" },
+  { Store_ID: "S002", Store_Name: "Tech Hub", City: "Delhi", State: "Delhi", Country: "India" },
+  { Store_ID: "S003", Store_Name: "Comfort Mart", City: "New York", State: "NY", Country: "USA" }
+]);
+
+db.Salesperson.insertMany([
+  { Salesperson_ID: "E001", Name: "Amit Verma", Gender: "Male", Region: "West", Hire_Date: new Date("2022-01-12") },
+  { Salesperson_ID: "E002", Name: "Rita Singh", Gender: "Female", Region: "North", Hire_Date: new Date("2021-03-05") },
+  { Salesperson_ID: "E003", Name: "David Miller", Gender: "Male", Region: "East", Hire_Date: new Date("2020-06-22") }
+]);
+
+db.Date.insertMany([
+  { Date_ID: "D001", Full_Date: new Date("2024-01-12"), Day: 12, Month: "January", Quarter: "Q1", Year: 2024, Day_of_Week: "Friday" },
+  { Date_ID: "D002", Full_Date: new Date("2024-02-15"), Day: 15, Month: "February", Quarter: "Q1", Year: 2024, Day_of_Week: "Thursday" },
+  { Date_ID: "D003", Full_Date: new Date("2024-03-20"), Day: 20, Month: "March", Quarter: "Q1", Year: 2024, Day_of_Week: "Wednesday" }
+]);
+
+db.Fact_Sales.insertMany([
+  { Sales_ID: 101, Customer_ID: "C001", Product_ID: "P001", Store_ID: "S001", Salesperson_ID: "E001", Date_ID: "D001", Quantity_Sold: 2, Sales_Amount: 30000, Discount: 1000, Profit: 5000 },
+  { Sales_ID: 102, Customer_ID: "C002", Product_ID: "P002", Store_ID: "S002", Salesperson_ID: "E002", Date_ID: "D002", Quantity_Sold: 1, Sales_Amount: 60000, Discount: 2000, Profit: 10000 },
+  { Sales_ID: 103, Customer_ID: "C003", Product_ID: "P003", Store_ID: "S003", Salesperson_ID: "E003", Date_ID: "D003", Quantity_Sold: 4, Sales_Amount: 20000, Discount: 500, Profit: 4000 }
+]);
+
+db.Fact_Sales.createIndex({ Customer_ID: 1 });
+db.Fact_Sales.createIndex({ Product_ID: 1 });
+db.Fact_Sales.createIndex({ Store_ID: 1 });
+db.Fact_Sales.createIndex({ Date_ID: 1 });
+
+db.Fact_Sales.aggregate([
+  { $group: { _id: "$Store_ID", TotalSales: { $sum: "$Sales_Amount" }, Orders: { $count: {} } } }
+]);
+
+db.Fact_Sales.aggregate([
+  { $group: { _id: "$Salesperson_ID", AvgProfit: { $avg: "$Profit" }, TotalSales: { $sum: "$Sales_Amount" } } }
+]);
+
+print("STAR SCHEMA DATA CREATED SUCCESSFULLY");
+db.Fact_Sales.find().pretty();
+
+use online_sales_snowflake;
+
+db.Location.insertMany([
+  { Location_ID: "L001", City: "Mumbai", State: "Maharashtra", Country: "India" },
+  { Location_ID: "L002", City: "Delhi", State: "Delhi", Country: "India" },
+  { Location_ID: "L003", City: "New York", State: "NY", Country: "USA" }
+]);
+
+db.Customer.insertMany([
+  { Customer_ID: "C001", Name: "Rahul Sharma", Gender: "Male", Age_Group: "26-35", Location_ID: "L001" },
+  { Customer_ID: "C002", Name: "Sneha Patel", Gender: "Female", Age_Group: "18-25", Location_ID: "L002" },
+  { Customer_ID: "C003", Name: "John Smith", Gender: "Male", Age_Group: "36-45", Location_ID: "L003" }
+]);
+
+db.Category.insertMany([
+  { Category_ID: "CAT01", Category_Name: "Electronics" },
+  { Category_ID: "CAT02", Category_Name: "Furniture" }
+]);
+
+db.SubCategory.insertMany([
+  { SubCategory_ID: "SC01", SubCategory_Name: "Mobile", Category_ID: "CAT01" },
+  { SubCategory_ID: "SC02", SubCategory_Name: "Computers", Category_ID: "CAT01" },
+  { SubCategory_ID: "SC03", SubCategory_Name: "Office Chair", Category_ID: "CAT02" }
+]);
+
+db.Brand.insertMany([
+  { Brand_ID: "B001", Brand_Name: "Samsung", Supplier: "Samsung India" },
+  { Brand_ID: "B002", Brand_Name: "HP", Supplier: "HP Pvt Ltd" },
+  { Brand_ID: "B003", Brand_Name: "IKEA", Supplier: "IKEA Global" }
+]);
+
+db.Product.insertMany([
+  { Product_ID: "P001", Product_Name: "Smartphone", SubCategory_ID: "SC01", Brand_ID: "B001", Unit_Price: 15000 },
+  { Product_ID: "P002", Product_Name: "Laptop", SubCategory_ID: "SC02", Brand_ID: "B002", Unit_Price: 60000 },
+  { Product_ID: "P003", Product_Name: "Chair", SubCategory_ID: "SC03", Brand_ID: "B003", Unit_Price: 5000 }
+]);
+
+db.Store.insertMany([
+  { Store_ID: "S001", Store_Name: "Electro World", Location_ID: "L001" },
+  { Store_ID: "S002", Store_Name: "Tech Hub", Location_ID: "L002" },
+  { Store_ID: "S003", Store_Name: "Comfort Mart", Location_ID: "L003" }
+]);
+
+db.Region.insertMany([
+  { Region_ID: "R001", Region_Name: "West" },
+  { Region_ID: "R002", Region_Name: "North" },
+  { Region_ID: "R003", Region_Name: "East" }
+]);
+
+db.Salesperson.insertMany([
+  { Salesperson_ID: "E001", Name: "Amit Verma", Gender: "Male", Region_ID: "R001" },
+  { Salesperson_ID: "E002", Name: "Rita Singh", Gender: "Female", Region_ID: "R002" },
+  { Salesperson_ID: "E003", Name: "David Miller", Gender: "Male", Region_ID: "R003" }
+]);
+
+db.Date.insertMany([
+  { Date_ID: "D001", Full_Date: new Date("2024-01-12"), Day: 12, Month: "January", Quarter: "Q1", Year: 2024 },
+  { Date_ID: "D002", Full_Date: new Date("2024-02-15"), Day: 15, Month: "February", Quarter: "Q1", Year: 2024 },
+  { Date_ID: "D003", Full_Date: new Date("2024-03-20"), Day: 20, Month: "March", Quarter: "Q1", Year: 2024 }
+]);
+
+db.Fact_Sales.insertMany([
+  { Sales_ID: 101, Customer_ID: "C001", Product_ID: "P001", Store_ID: "S001", Salesperson_ID: "E001", Date_ID: "D001", Quantity_Sold: 2, Sales_Amount: 30000, Discount: 1000, Profit: 5000 },
+  { Sales_ID: 102, Customer_ID: "C002", Product_ID: "P002", Store_ID: "S002", Salesperson_ID: "E002", Date_ID: "D002", Quantity_Sold: 1, Sales_Amount: 60000, Discount: 2000, Profit: 10000 },
+  { Sales_ID: 103, Customer_ID: "C003", Product_ID: "P003", Store_ID: "S003", Salesperson_ID: "E003", Date_ID: "D003", Quantity_Sold: 4, Sales_Amount: 20000, Discount: 500, Profit: 4000 }
+]);
+
+db.Fact_Sales.aggregate([
+  {
+    $lookup: {
+      from: "Product",
+      localField: "Product_ID",
+      foreignField: "Product_ID",
+      as: "ProductDetails"
+    }
+  },
+  { $unwind: "$ProductDetails" },
+  {
+    $lookup: {
+      from: "SubCategory",
+      localField: "ProductDetails.SubCategory_ID",
+      foreignField: "SubCategory_ID",
+      as: "SubCat"
+    }
+  },
+  { $unwind: "$SubCat" },
+  {
+    $lookup: {
+      from: "Category",
+      localField: "SubCat.Category_ID",
+      foreignField: "Category_ID",
+      as: "CategoryInfo"
+    }
+  },
+  { $unwind: "$CategoryInfo" },
+  {
+    $group: {
+      _id: "$CategoryInfo.Category_Name",
+      TotalSales: { $sum: "$Sales_Amount" },
+      TotalOrders: { $count: {} }
+    }
+  }
+]);
+
+print("SNOWFLAKE SCHEMA DATA CREATED SUCCESSFULLY");
+db.Fact_Sales.find().pretty();

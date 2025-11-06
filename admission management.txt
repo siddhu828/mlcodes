@@ -1,0 +1,170 @@
+use AdmissionDB;
+db.createCollection("students");
+
+db.students.insertOne({
+  student_id: 101,
+  name: "Rahul Tripathi",
+  age: 19,
+  course: "B.Tech",
+  department: "Computer Science",
+  fees_paid: true,
+  total_fees: 150000,
+  city: "Pune",
+  subjects: ["Maths", "Physics", "Programming"],
+  admission_date: new Date("2023-07-15")
+});
+
+db.students.insertMany([
+  {
+    student_id: 102,
+    name: "Ananya Sharma",
+    age: 20,
+    course: "BBA",
+    department: "Business",
+    fees_paid: false,
+    total_fees: 100000,
+    city: "Delhi",
+    subjects: ["Economics", "Accounting"],
+    admission_date: new Date("2022-06-10")
+  },
+  {
+    student_id: 103,
+    name: "Vikram Patel",
+    age: 21,
+    course: "B.Com",
+    department: "Commerce",
+    fees_paid: true,
+    total_fees: 90000,
+    city: "Mumbai",
+    subjects: ["Taxation", "Finance", "Law"],
+    admission_date: new Date("2021-08-01")
+  },
+  {
+    student_id: 104,
+    name: "Priya Mehta",
+    age: 18,
+    course: "BCA",
+    department: "Computer Applications",
+    fees_paid: true,
+    total_fees: 120000,
+    city: "Pune",
+    subjects: ["C Programming", "Databases", "Networking"],
+    admission_date: new Date("2023-06-25")
+  },
+  {
+    student_id: 105,
+    name: "Suresh Kumar",
+    age: 22,
+    course: null,
+    department: null,
+    fees_paid: false,
+    total_fees: 0,
+    city: "Chennai",
+    subjects: ["General"],
+    admission_date: new Date("2020-05-12")
+  }
+]);
+
+db.runCommand({
+  collMod: "students",
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["student_id", "name", "course"],
+      properties: {
+        student_id: { bsonType: "int" },
+        name: { bsonType: "string" },
+        course: { bsonType: "string" }
+      }
+    }
+  }
+});
+
+db.students.deleteOne({ student_id: 102 });
+db.students.deleteMany({ fees_paid: false });
+
+db.students.replaceOne(
+  { student_id: 103 },
+  {
+    student_id: 103,
+    name: "Vikram P.",
+    age: 22,
+    course: "B.Com",
+    department: "Commerce",
+    fees_paid: true,
+    total_fees: 95000,
+    city: "Mumbai",
+    subjects: ["Taxation", "Finance", "Law"],
+    admission_date: new Date("2021-08-01")
+  }
+);
+
+db.students.updateOne(
+  { student_id: 101 },
+  { $set: { total_fees: 155000 }, $inc: { age: 1 } }
+);
+
+db.students.updateOne(
+  { student_id: 106 },
+  {
+    $set: {
+      name: "Neha Gupta",
+      course: "MBA",
+      department: "Business",
+      fees_paid: true,
+      total_fees: 180000,
+      city: "Bangalore",
+      subjects: ["Marketing", "Finance"],
+      admission_date: new Date("2023-02-10")
+    }
+  },
+  { upsert: true }
+);
+
+db.students.updateMany(
+  { department: "Computer Science" },
+  { $inc: { total_fees: 5000 } }
+);
+
+db.students.findOneAndUpdate(
+  { student_id: 101 },
+  { $set: { course: "B.Tech Honors" } },
+  { returnDocument: "after" }
+);
+
+print("All Students:");
+db.students.find().forEach(printjson);
+
+print("\nFirst 3 Students:");
+db.students.find().limit(3).forEach(printjson);
+
+print("\nSkip First 2 Students:");
+db.students.find().skip(2).forEach(printjson);
+
+print("\nStudents Sorted by Total Fees (Descending):");
+db.students.find().sort({ total_fees: -1 }).forEach(printjson);
+
+print("\nPune Students with Fees > 100000:");
+db.students.find({ city: "Pune", total_fees: { $gt: 100000 } }).forEach(printjson);
+
+db.students.find();
+db.students.findOne({ student_id: 104 });
+db.students.find({ total_fees: { $gt: 100000 } });
+db.students.find({ total_fees: { $gte: 80000, $lte: 160000 } });
+db.students.find({ $or: [{ department: "Computer Science" }, { city: "Mumbai" }] });
+db.students.find({ city: { $not: { $eq: "Pune" } } });
+db.students.find({ course: null });
+db.students.find({ name: { $regex: /^P/i } });
+db.students.find({ subjects: "Programming" });
+db.students.find({ subjects: { $all: ["Maths", "Physics"] } });
+
+db.students.find({
+  $where: function () {
+    return this.age > this.total_fees / 10000;
+  }
+});
+
+db.students.find({ admission_date: { $gt: new Date("2022-01-01") } });
+db.students.find().sort({ city: 1 });
+print("\nTotal Students:");
+print(db.students.countDocuments());
